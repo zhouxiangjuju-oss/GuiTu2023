@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>柜体绘图 GuiTu2023 使用说明</title>
+<style>
+  :root{--ink:#173347;--teal:#006f64;--teal2:#16ada1;--pale:#eff4f6;--hint:#526b79;--line:#cbDBE2;--warn:#9a3715}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink);background:#f7fafb;line-height:1.75}
+  header{background:var(--ink);color:#fff;padding:34px 20px 26px}
+  header .wrap,main{max-width:960px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:30px}
+  header p{margin:0;color:#bcd6de}
+  nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+  nav .wrap{max-width:960px;margin:0 auto;padding:8px 20px;display:flex;flex-wrap:wrap;gap:6px}
+  nav a{color:var(--teal);text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:20px;font-size:14px}
+  nav a:hover{background:var(--pale)}
+  main{padding:10px 20px 60px}
+  h2{font-size:22px;margin:38px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--teal2)}
+  h3{font-size:17px;margin:24px 0 8px;color:var(--teal)}
+  p,li{font-size:15px}
+  code{background:var(--pale);padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+  pre{background:var(--ink);color:#e8f4f6;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.6}
+  table{width:100%;border-collapse:collapse;background:#fff;margin:12px 0}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top;font-size:14px}
+  th{background:var(--pale)}
+  td.cmd{white-space:nowrap;font-weight:700;color:var(--teal)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0}
+  .tip{border-left:4px solid var(--teal2);background:#eef8f7;padding:10px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+  .warn{border-left:4px solid var(--warn);background:#fdf1ec;padding:10px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+  .new{display:inline-block;background:var(--teal);color:#fff;font-size:12px;padding:0 8px;border-radius:10px;margin-left:6px;vertical-align:2px}
+  ol.steps li{margin:6px 0}
+  footer{color:var(--hint);font-size:13px;border-top:1px solid var(--line);padding-top:14px;margin-top:40px}
+  @media(max-width:640px){header h1{font-size:24px}th,td{padding:7px 8px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>柜体绘图 GuiTu2023 使用说明</h1>
+  <p>AutoCAD 板式家具二维制图插件 · 命令前缀 GTH · 单位毫米 · 更新于 2026-12-29</p>
+</div></header>
+<nav><div class="wrap">
+  <a href="#load">编译与加载</a><a href="#panel">面板与参数</a><a href="#frame">柜体结构</a>
+  <a href="#door">门板抽面</a><a href="#board">层板分格</a><a href="#inner">内抽挡板</a>
+  <a href="#view">顶视侧视</a><a href="#dim">标注与辅助</a><a href="#text">常用文字</a>
+  <a href="#test">测试流程</a><a href="#faq">常见问题</a>
+</div></nav>
+<main>
+
+<h2 id="load">一、编译与加载</h2>
+<h3>1. 编译（改过源码后才需要）</h3>
+<p>打开 PowerShell，运行下面这一行。看到 <code>Built GuiTu2023.dll</code> 就是编译成功，DLL 生成在 <code>output\GuiTu2023.dll</code>。</p>
+<pre>cd C:\Users\admin\Desktop\ceshi\GuiTu2023; powershell -ExecutionPolicy Bypass -File .\make.ps1; Get-Item .\output\GuiTu2023.dll | Select-Object Name,Length,LastWriteTime</pre>
+<h3>2. 加载到 AutoCAD</h3>
+<ol class="steps">
+  <li>如果 AutoCAD 里已经加载过旧版 GuiTu，先<b>关掉 AutoCAD 再重开</b>。.NET 插件不能在同一个会话里换版本，不重启加载的还是旧的。</li>
+  <li>新建一张<b>毫米制</b>空白图（样板选 acadiso），在<b>模型空间</b>、<b>世界坐标系</b>下绘图。</li>
+  <li>把 <code>GuiTu2023\output\GuiTu2023.dll</code> 从文件夹<b>拖进绘图区</b>松手；弹安全提示点「加载」或「始终加载」。</li>
+  <li>也可以命令行输 <code>NETLOAD</code> 回车，再输 DLL 的完整路径回车。</li>
+  <li>命令行出现「柜体绘图已加载。GTH 打开面板……」就是好了，顶部功能区会出现「柜体绘图」选项卡。</li>
+</ol>
+<div class="tip">板件统一白色线条，标注和常用文字红色，构造线灰色。建柜时两侧侧板直接落到地面（穿过踢脚高度），踢脚板在两侧板之间。</div>
+<div class="tip">每次绘图命令结束，命令行会报本次的尺寸结果（净空、单门宽高、标注段数等），核对一下再继续。按 <b>Esc</b> 取消当前命令，本次不写入图纸。</div>
+
+<h2 id="panel">二、面板与参数</h2>
+<table>
+<tr><th style="width:130px">命令</th><th>作用</th><th>说明</th></tr>
+<tr><td class="cmd">GTH</td><td>打开面板</td><td>左侧停靠面板，8 个页签：柜体结构、门板抽面、顶视侧视、内抽挡板、层板分格、构造辅助、常用文字、全局参数。点按钮即运行对应命令。</td></tr>
+<tr><td class="cmd">GTHSET</td><td>打开参数页</td><td>直接打开面板的「全局参数」页。</td></tr>
+<tr><td class="cmd">GTHRB</td><td>显示功能区</td><td>顶部「柜体绘图」选项卡不见时，用它重新显示（功能区本身要用 RIBBON 打开）。</td></tr>
+</table>
+<h3>参数在哪里改</h3>
+<table>
+<tr><th style="width:180px">参数</th><th>位置</th><th>默认</th><th>说明</th></tr>
+<tr><td>总宽 / 总高</td><td>柜体结构页</td><td>900 / 2400</td><td>含见光、收口、顶封、踢脚的整体尺寸</td></tr>
+<tr><td>顶封高 / 踢脚高</td><td>柜体结构页</td><td>50 / 80</td><td>填 0 表示没有</td></tr>
+<tr><td>左/右收口宽、左/右见光板</td><td>柜体结构页</td><td>0 / 不加</td><td>收口在最外侧，见光板贴柜身侧面</td></tr>
+<tr><td>门板上预留 / 下预留<span class="new">新</span></td><td>门板抽面页</td><td>2 / 2</td><td>画门板时的默认上下预留，命令里还会再问一次</td></tr>
+<tr><td>加左/右挡板、单侧避让总宽</td><td>内抽挡板页</td><td>双侧 / 18</td><td>避让总宽含一块挡板厚度</td></tr>
+<tr><td>柜体板厚</td><td>全局参数页</td><td>18</td><td>所有结构板厚度</td></tr>
+<tr><td>背板厚</td><td>全局参数页</td><td>9</td><td>填 0 表示无背板</td></tr>
+<tr><td>柜体总深</td><td>全局参数页</td><td>550</td><td>含背板、不含门厚，顶视/侧视按它拉深</td></tr>
+<tr><td>门抽面缝</td><td>全局参数页</td><td>2</td><td>门板左右及中间、抽面四周的缝</td></tr>
+<tr><td>文字高度</td><td>全局参数页</td><td>28</td><td>说明文字和一键标注的字高</td></tr>
+</table>
+<p>改完点面板底部「保存参数和词库」生效，参数保存在当前 Windows 用户下，下次打开自动读取。改动只影响以后绘制的图形，不改已画好的。</p>
+
+<h2 id="frame">三、柜体结构</h2>
+<table>
+<tr><th style="width:110px">命令</th><th style="width:110px">名称</th><th>操作步骤</th></tr>
+<tr><td class="cmd">GTHK</td><td>输入宽高</td><td>输总宽 → 输总高 → 点整体左下角。见光、收口、顶封、踢脚用面板里保存的设置。命令行报柜身尺寸和内部净空。</td></tr>
+<tr><td class="cmd">GTHKD</td><td>逐项建柜</td><td>输总宽 → 总高 → 见光侧（0 无 / 1 左 / 2 右 / 3 两侧）→ 左收口 → 右收口 → 顶封 → 踢脚 → 点左下角。本次临时指定，不覆盖面板预设。</td></tr>
+<tr><td class="cmd">GTHG</td><td>按预设点放</td><td>直接用面板里的总宽总高和饰板设置，点一次左下角就生成。</td></tr>
+<tr><td class="cmd">GTH4</td><td>一键四视</td><td>输总宽 → 总高 → 点结构左下角 → 输柜体总深 → 输门数。一次生成正视结构图、顶视图、侧视图、正视门板图（空柜）。</td></tr>
+<tr><td class="cmd">GTHB</td><td>画背板</td><td>点背板实际范围的两个对角，生成背板并标注背板厚度。参数里背板厚为 0 时不能用。</td></tr>
+</table>
+
+<h2 id="door">四、门板抽面</h2>
+<table>
+<tr><th style="width:110px">命令</th><th style="width:110px">名称</th><th>操作步骤</th></tr>
+<tr><td class="cmd">GTHM</td><td>均分柜门</td><td>框选门板覆盖范围两个对角 → 输门数 → <b>输门板上预留高度</b> → <b>输门板下预留高度</b><span class="new">新</span>。预留是覆盖范围边缘到门板边的距离，填 0 齐平；回车用上次值。左右和中间面缝用参数里的面缝。门板交替画开启线，命令行报单门宽、单门高、上下预留。</td></tr>
+<tr><td class="cmd">GTHA</td><td>均分外抽</td><td>框选外抽覆盖范围 → 输抽面数量。从下到上均分，四周和相邻面之间各留一道面缝，抽面中间标「抽屉」。</td></tr>
+<tr><td class="cmd">GTHF</td><td>整柜门图</td><td>输与结构相同的总宽 → 总高 → 点左下角 → 输门数。自动扣除见光、收口、顶封、踢脚后均分门板，上下预留用面板默认值。</td></tr>
+</table>
+<div class="tip">例：覆盖范围 1800×2400、2 扇门、面缝 2、上预留 50、下预留 100，单门宽 = (1800−3×2)/2 = <b>897</b>，单门高 = 2400−50−100 = <b>2250</b>。</div>
+
+<h2 id="board">五、层板分格<span class="new">空间拾取</span></h2>
+<p>下面四个命令开始都会先问<b>净空输入方式：1 拾取空间 / 2 框选净空</b>，自己选，回车用上次的选择。</p>
+<ul>
+  <li><b>拾取空间</b>：点某一格里面任意一点（不要点在板边线上），自动识别这一格净空，板自动贴合内空长度。门面、标注、构造线不会被当成边界。</li>
+  <li><b>框选净空</b>：和原来一样，点净空的两个对角。</li>
+</ul>
+<table>
+<tr><th style="width:110px">命令</th><th style="width:110px">名称</th><th>操作步骤</th></tr>
+<tr><td class="cmd">GTHP</td><td>均分层板</td><td>选净空方式 → 定净空 → 输层板块数。扣除所有层板厚度后均分净高，例：3 块层板隔出 4 格等高净空。命令行报每格净高。</td></tr>
+<tr><td class="cmd">GTHH</td><td>从下定高</td><td>单块层板。选净空方式 → 定净空 → 输净空底边到层板下沿的距离。拾取时直接回车 = 按点击高度放，填数字 = 准确距离。命令行报下净高和上净高。</td></tr>
+<tr><td class="cmd">GTHU</td><td>从上定高</td><td>单块层板。选净空方式 → 定净空 → 输净空顶边到层板上沿的距离。拾取时回车按点击高度。</td></tr>
+<tr><td class="cmd">GTHV</td><td>均分竖板</td><td>选净空方式 → 定净空 → 选竖板方式：<b>1 均分竖板</b>输中竖板块数，扣除板厚均分净宽；<b>2 单块立板定距</b>输空间左边到立板左沿的距离，拾取时回车按点击位置。命令行报左/右净宽或每格净宽。</td></tr>
+</table>
+<div class="warn">距边填得太大（距边 + 板厚超过空间尺寸）会报错提示，改小一点再输。拾取时报「没有找到完整的空间」，说明点的位置不在封闭净空里或点在了板边上，点到格子中间再试。</div>
+
+<h2 id="inner">六、内抽挡板<span class="new">改空间拾取</span></h2>
+<table>
+<tr><th style="width:110px">命令</th><th style="width:110px">名称</th><th>操作步骤</th></tr>
+<tr><td class="cmd">GTHN</td><td>绘制内抽</td><td><b>点内抽空间内一点拾取净空</b>（不再框选两角）→ 输内抽数量 → 铰链挡板（0 无 / 1 左 / 2 右 / 3 两侧）→ 选了挡板再输每侧避让总宽（含一块挡板，默认用面板设置）。选中侧先扣避让总宽，再按面缝均分内抽面，挡板厚度等于柜体板厚，额外预留在挡板外侧。抽面中间标「内抽」。</td></tr>
+</table>
+
+<h2 id="view">七、顶视侧视</h2>
+<p>先框选同一个正视结构并回车（也可以先选好再输命令），再按提示输入。支持插件生成的结构，也支持未成块的普通直线和轻量多段线（普通线按当前板厚配对，请复核）。</p>
+<table>
+<tr><th style="width:110px">命令</th><th style="width:110px">名称</th><th>操作步骤</th></tr>
+<tr><td class="cmd">GTHT</td><td>拉出顶视</td><td>框选结构 → 输拉深总尺寸（含背板不含门）→ 点顶视前沿。沿原图 X 对齐、向上拉深，投影竖板、见光板和收口。</td></tr>
+<tr><td class="cmd">GTHS</td><td>拉出侧视</td><td>框选结构 → 输拉深总尺寸 → 点侧视前沿。沿原图 Y 对齐、向右拉深，投影顶底板、层板、顶封和踢脚。</td></tr>
+<tr><td class="cmd">GTHTC</td><td>指定横剖</td><td>框选结构 → 点横剖高度 → 输拉深 → 点前沿。只投影经过该高度的竖板，适合各列层板高度不同的柜子。</td></tr>
+<tr><td class="cmd">GTHSC</td><td>指定竖剖</td><td>框选结构 → 点竖剖位置 → 输拉深 → 点前沿。只投影选定那一列的层板。</td></tr>
+</table>
+
+<h2 id="dim">八、标注与辅助</h2>
+<table>
+<tr><th style="width:110px">命令</th><th style="width:110px">名称</th><th>操作步骤</th></tr>
+<tr><td class="cmd">GTHDIM</td><td>一键标注<span class="new">新</span></td><td>框选要标注的柜体结构，选完回车（也可以先选好再输命令），再<b>点选标注方向</b>：点上方只标上方横向净空和总宽，点下方只标下方，点左侧/右侧只标该侧纵向净空和总高。<b>板厚（18）不标注、不按板中心分段</b>。标注在 GTH-DIMENSION 图层，字高用「文字高度」参数。命令行报该方向净空段数和总尺寸。</td></tr>
+<tr><td class="cmd">GTHX</td><td>水平构造</td><td>点一个通过点，生成水平无限长构造线。</td></tr>
+<tr><td class="cmd">GTHY</td><td>垂直构造</td><td>点一个通过点，生成垂直构造线。</td></tr>
+</table>
+<p>构造线在 GTH-CONSTRUCTION 图层，设为不打印，也不参与视图投影和空间拾取。</p>
+
+<h2 id="text">九、常用文字</h2>
+<table>
+<tr><th style="width:110px">命令</th><th style="width:110px">名称</th><th>操作步骤</th></tr>
+<tr><td class="cmd">GTHZ</td><td>重复上次</td><td>按上次使用的文字，连续点文字中心放置，回车一次写入，Esc 放弃整批。面板「常用文字」页点词条也可以直接放。</td></tr>
+<tr><td class="cmd">GTHZI</td><td>临时文字</td><td>先输入一句说明（支持空格），再连续点放，回车写入。</td></tr>
+</table>
+<p>词库在面板「常用文字」页编辑，每行一句，点「保存参数和词库」生效。</p>
+
+<h2 id="test">十、建议测试流程（约 3 分钟）</h2>
+<ol class="steps">
+  <li><code>GTHK</code> 建柜：总宽 1800、总高 2400、左下角点 0,0。</li>
+  <li><code>GTHH</code> 选 1 拾取空间，点柜内，距下边填 400，看层板是否贴合内空、位置对不对。</li>
+  <li><code>GTHV</code> 选 1 拾取空间，点层板上方，选 2 单块定距，距左边填 600。</li>
+  <li><code>GTHP</code> 选 1 拾取空间，点一个格子，层板块数填 2，看均分。</li>
+  <li><code>GTHN</code> 点一个格子，内抽 3、挡板 3，看挡板和抽面。</li>
+  <li><code>GTHM</code> 框整个柜子，门数 2，上预留 50，下预留 100。面缝为 2 时单门应为 897 × 2250。</li>
+  <li><code>GTHDIM</code> 框选整个柜子结构回车，再点柜子上方，只出上方横向净空和总宽 1800；再跑一次点左侧，只出纵向净空和总高 2400。</li>
+  <li>测试图不用保存，关掉时选不保存。</li>
+</ol>
+
+<h2 id="faq">十一、常见问题</h2>
+<table>
+<tr><th style="width:260px">现象</th><th>处理</th></tr>
+<tr><td>命令没反应 / 还是旧样子</td><td>多半是 AutoCAD 没重启、加载的还是旧 DLL。关掉 AutoCAD 重开，再拖 output 里新编译的 DLL。</td></tr>
+<tr><td>拾取报「没有找到完整的空间」</td><td>点的位置不在封闭净空里，或点在了板边上。点到格子中间再试。</td></tr>
+<tr><td>距边 / 预留填太大报错</td><td>距边 + 板厚不能超过空间尺寸；上下预留之和要小于覆盖范围高度。改小再输。</td></tr>
+<tr><td>提示切回世界坐标 / 模型空间 / 毫米制</td><td>插件只在世界坐标、模型空间、毫米制图纸下绘图，按提示切换，不会自动改你的图纸设置。</td></tr>
+<tr><td>图层已关闭、冻结或锁定</td><td>插件图层（GTH- 开头）被关/冻/锁时会停下提示，先在图层管理器里打开。</td></tr>
+<tr><td>顶部功能区没有「柜体绘图」</td><td>先输 RIBBON 打开功能区，再输 GTHRB；或直接用 GTH 面板和命令行。</td></tr>
+<tr><td>编译报错</td><td>把 PowerShell 里的红色报错截图保存，确认 AutoCAD 路径是 C:\Program Files\Autodesk\AutoCAD 2023，不是的话编译时加 -Acad 参数指向安装目录。</td></tr>
+</table>
+
+<h2>十二、版本兼容</h2>
+<ul>
+  <li>当前编译的 DLL 适用于 <b>AutoCAD 2013–2024</b>。</li>
+  <li>源码已去掉 2013 以后才有的接口；2010–2012 需要拿那几个版本的 acdbmgd.dll、acmgd.dll 再编译一版，暂时还没做。</li>
+  <li>AutoCAD 2025 以后是 .NET 8，需要单独编译，不在本次范围。</li>
+</ul>
+
+<footer>柜体绘图 GuiTu2023 · 源码在 code 文件夹，编译脚本 make.ps1，改动前备份在「备份-20261229-改前」文件夹。</footer>
+</main>
+</body>
+</html>
