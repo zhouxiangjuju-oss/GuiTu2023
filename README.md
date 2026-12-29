@@ -1,5 +1,7 @@
 # 柜体绘图 GuiTu2023
 
+![柜体绘图功能区](ribbon.png)
+
 Windows x64 版 AutoCAD 2023 的独立二维板式家具制图扩展。命令前缀为 GTH，图层前缀为 GTH-。请勿将 Autodesk 程序集加入分发包。
 
 ## 构建
