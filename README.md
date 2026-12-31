@@ -6,8 +6,8 @@
 
 ## 下载使用（不用编译）
 
-1. 到 [Releases](https://github.com/zhouxiangjuju-oss/GuiTu2023/releases) 下载最新版 `GuiTu2023.dll`
-2. 打开 AutoCAD，新建毫米制图纸，把 DLL 拖进绘图区加载（或输入 `NETLOAD` 选择 DLL）
+1. 到 [Releases](https://github.com/zhouxiangjuju-oss/GuiTu2023/releases) 下载 v1.4 安装包 `GuiTu2023-v1.4-AutoCAD2023.zip` 并全部解压
+2. 打开 AutoCAD，新建毫米制图纸，输入 `NETLOAD` 选择解压后 `GuiTu2023.bundle/Contents/GuiTu2023.dll`
 3. 输入 `GTH` 打开面板
 
 详细用法见仓库里的《使用说明.html》。
@@ -23,7 +23,7 @@
 
 ## 兼容
 
-AutoCAD 2013–2024（Windows x64，.NET Framework）。请勿将 Autodesk 程序集加入分发包。
+Windows x64 AutoCAD 2023 已实机测试，其他版本未验证（.NET Framework）。请勿将 Autodesk 程序集加入分发包。
 
 ## 从源码构建
 
